@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeGraph Risk Scanner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .scan-form {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .input-row input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-row input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secondary {
+            background: #e2e6ea;
+            color: #343a40;
+            box-shadow: none;
+        }
+
+        .secondary:hover {
+            background: #d7dcdf;
+            box-shadow: 0 5px 15px rgba(52, 58, 64, 0.2);
+        }
+
+        .secondary {
+            background: #e2e6ea;
+            color: #343a40;
+            box-shadow: none;
+        }
+
+        .secondary:hover {
+            box-shadow: 0 5px 15px rgba(52, 58, 64, 0.2);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .risk-score {
+            text-align: center;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .risk-score.low {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .risk-score.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .risk-score.high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .risk-score-number {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .risk-level {
+            font-size: 1.5em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .signals {
+            margin-bottom: 30px;
+        }
+
+        .signals h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .signal-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .signal-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .signal-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .signal-name {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .hotspots {
+            margin-top: 30px;
+        }
+
+        .hotspots h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .hotspot-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .hotspot-type {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .hotspot-path {
+            color: #333;
+            font-family: monospace;
+            margin-bottom: 5px;
+        }
+
+        .hotspot-evidence {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 6px;
+            margin-top: 20px;
+        }
+
+        .hint {
+            margin-top: 6px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        /* Browser overlay */
+        .browser-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 1000;
+        }
+
+        .browser-overlay.show {
+            display: flex;
+        }
+
+        .browser-panel {
+            background: white;
+            width: 700px;
+            max-height: 80vh;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .browser-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .browser-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .browser-path {
+            font-family: monospace;
+            color: #666;
+            word-break: break-all;
+        }
+
+        .browser-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .browser-shortcuts {
+            padding: 12px 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .shortcut-btn {
+            background: #e9ecef;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+
+        .shortcut-btn:hover {
+            background: #dde2e7;
+        }
+
+        .browser-list {
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .browser-entry {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .browser-entry:hover {
+            background: #f8f9fa;
+        }
+
+        .browser-entry span {
+            font-weight: 500;
+        }
+
+        .browser-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: right;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 CodeGraph Risk Scanner</h1>
+            <p>Scan your codebase for structural risks</p>
+        </div>
+
+        <div class="content">
+            <div class="scan-form">
+                <div class="form-group">
+                    <label for="directory">Directory Path:</label>
+                    <div class="input-row">
+                        <input type="text" id="directory" placeholder="e.g., /mnt/c/Users/emanu/Documents/CodeGraphCLI/src" value="">
+                        <button type="button" class="secondary" onclick="openBrowser()">Browse</button>
+                    </div>
+                    <div class="hint">You can paste a path (supports Windows paths like C:\Projects) or use Browse to pick a folder.</div>
+                </div>
+                <div class="form-group">
+                    <label for="ignore">Ignore Patterns:</label>
+                    <div class="input-row">
+                        <input type="text" id="ignore" placeholder="e.g., fixtures/**, **/*.test.ts" value="fixtures/**, **/node_modules/**">
+                        <button type="button" class="secondary" onclick="openBrowser('ignore')">Browse</button>
+                    </div>
+                    <div class="hint">Comma-separated glob patterns to exclude from the scan.</div>
+                </div>
+                <div class="form-actions">
+                    <button id="scanBtn" onclick="scanDirectory()">Scan Directory</button>
+                    <button id="downloadBtn" class="secondary" onclick="downloadReport()" disabled>Download Report</button>
+                </div>
+            </div>
+
+            <div id="loading" class="loading" style="display: none;">
+                Scanning... Please wait
+            </div>
+
+            <div id="error" class="error" style="display: none;"></div>
+
+            <div id="results" class="results">
+                <div id="riskScore" class="risk-score">
+                    <div class="risk-level" id="riskLevel"></div>
+                    <div class="risk-score-number" id="riskScoreNumber"></div>
+                </div>
+
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="filesScanned">0</div>
+                        <div class="stat-label">Files Scanned</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="hotspotsFound">0</div>
+                        <div class="stat-label">Hotspots Found</div>
+                    </div>
+                </div>
+
+                <div class="signals">
+                    <h3>Risk Signals</h3>
+                    <div class="signal-grid" id="signalsGrid"></div>
+                </div>
+
+                <div class="hotspots">
+                    <h3>Top Hotspots</h3>
+                    <div id="hotspotsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="browserOverlay" class="browser-overlay">
+        <div class="browser-panel">
+            <div class="browser-header">
+                <div>
+                    <div class="browser-title">Choose Directory</div>
+                    <div class="browser-path" id="browserPath"></div>
+                </div>
+                <div class="browser-actions">
+                    <button class="secondary" onclick="navigateUp()">Up</button>
+                    <button class="secondary" onclick="closeBrowser()">Close</button>
+                </div>
+            </div>
+            <div class="browser-shortcuts" id="browserShortcuts"></div>
+            <div class="browser-list" id="browserList"></div>
+            <div class="browser-footer">
+                <button onclick="selectCurrentDirectory()">Use This Directory</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentBrowserPath = '/';
+        let lastScanData = null;
+        let browserMode = 'directory'; // 'directory' or 'ignore'
+
+        async function scanDirectory() {
+            const directory = document.getElementById('directory').value;
+            const ignoreInput = document.getElementById('ignore').value;
+            const ignore = ignoreInput ? ignoreInput.split(',').map(s => s.trim()).filter(Boolean) : [];
+            
+            const scanBtn = document.getElementById('scanBtn');
+            const loading = document.getElementById('loading');
+            const results = document.getElementById('results');
+            const error = document.getElementById('error');
+
+            if (!directory) {
+                error.textContent = 'Please enter a directory path';
+                error.style.display = 'block';
+                return;
+            }
+
+            scanBtn.disabled = true;
+            loading.style.display = 'block';
+            results.classList.remove('show');
+            error.style.display = 'none';
+
+            try {
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ directory, maxRisk: 100, ignore })
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || 'Scan failed');
+                }
+
+                displayResults(data.riskResult, data.stats, directory);
+            } catch (err) {
+                error.textContent = `Error: ${err.message}`;
+                error.style.display = 'block';
+            } finally {
+                scanBtn.disabled = false;
+                loading.style.display = 'none';
+            }
+        }
+
+        function displayResults(riskResult, stats, directory) {
+            // Risk Score
+            const riskScoreEl = document.getElementById('riskScore');
+            const riskScoreNumber = document.getElementById('riskScoreNumber');
+            const riskLevel = document.getElementById('riskLevel');
+
+            riskScoreNumber.textContent = riskResult.riskScore;
+            riskLevel.textContent = riskResult.riskLevel.toUpperCase();
+
+            riskScoreEl.className = `risk-score ${riskResult.riskLevel}`;
+
+            // Stats
+            document.getElementById('filesScanned').textContent = stats.filesScanned;
+            document.getElementById('hotspotsFound').textContent = stats.hotspotsFound;
+
+            // Signals
+            const signalsGrid = document.getElementById('signalsGrid');
+            signalsGrid.innerHTML = '';
+            Object.entries(riskResult.signals).forEach(([key, value]) => {
+                const signalItem = document.createElement('div');
+                signalItem.className = 'signal-item';
+                signalItem.innerHTML = `
+                    <div class="signal-value">${value}</div>
+                    <div class="signal-name">${key.replace(/([A-Z])/g, ' $1').trim()}</div>
+                `;
+                signalsGrid.appendChild(signalItem);
+            });
+
+            // Hotspots
+            const hotspotsList = document.getElementById('hotspotsList');
+            hotspotsList.innerHTML = '';
+            if (riskResult.hotspots.length === 0) {
+                hotspotsList.innerHTML = '<p style="color: #666; text-align: center; padding: 20px;">No hotspots found! 🎉</p>';
+            } else {
+                riskResult.hotspots.forEach(hotspot => {
+                    const hotspotItem = document.createElement('div');
+                    hotspotItem.className = 'hotspot-item';
+                    hotspotItem.innerHTML = `
+                        <div class="hotspot-type">${hotspot.type.replace(/_/g, ' ')}</div>
+                        <div class="hotspot-path">${hotspot.path}${hotspot.line ? `:${hotspot.line}` : ''}</div>
+                        <div class="hotspot-evidence">${hotspot.evidence}</div>
+                    `;
+                    hotspotsList.appendChild(hotspotItem);
+                });
+            }
+
+            results.classList.add('show');
+            lastScanData = {
+                directory,
+                timestamp: new Date().toISOString(),
+                riskResult,
+                stats
+            };
+            document.getElementById('downloadBtn').disabled = false;
+        }
+
+        function openBrowser(mode = 'directory') {
+            browserMode = mode;
+            const overlay = document.getElementById('browserOverlay');
+            const title = document.querySelector('.browser-title');
+            const useBtn = document.querySelector('.browser-footer button');
+            
+            if (mode === 'ignore') {
+                title.textContent = 'Choose File/Folder to Ignore';
+                useBtn.textContent = 'Ignore This Path';
+                // Try to start browsing from current directory input if valid
+                const currentDir = document.getElementById('directory').value.trim();
+                if (currentDir) {
+                    currentBrowserPath = currentDir;
+                }
+            } else {
+                title.textContent = 'Choose Directory';
+                useBtn.textContent = 'Use This Directory';
+                const inputValue = document.getElementById('directory').value.trim();
+                if (inputValue) {
+                    currentBrowserPath = inputValue;
+                }
+            }
+            
+            overlay.classList.add('show');
+            loadDirectory(currentBrowserPath);
+        }
+
+        function closeBrowser() {
+            document.getElementById('browserOverlay').classList.remove('show');
+        }
+
+        async function loadDirectory(path) {
+            const browserPath = document.getElementById('browserPath');
+            const browserList = document.getElementById('browserList');
+            const browserShortcuts = document.getElementById('browserShortcuts');
+            browserPath.textContent = 'Loading...';
+            browserList.innerHTML = '<div class="browser-entry">Loading...</div>';
+
+            try {
+                const response = await fetch(`/api/list?directory=${encodeURIComponent(path || 'root')}`);
+                const contentType = response.headers.get('content-type');
+                let data = null;
+
+                if (contentType && contentType.includes('application/json')) {
+                    data = await response.json();
+                } else {
+                    const text = await response.text();
+                    throw new Error(text || 'Server returned non-JSON response');
+                }
+
+                if (!response.ok || !data.success) {
+                    throw new Error(data?.error || 'Failed to load directory');
+                }
+                currentBrowserPath = data.directory;
+                browserPath.textContent = currentBrowserPath;
+
+                // Shortcuts
+                browserShortcuts.innerHTML = '';
+                if (Array.isArray(data.shortcuts)) {
+                    data.shortcuts.forEach((shortcut) => {
+                        const btn = document.createElement('button');
+                        btn.className = 'shortcut-btn';
+                        btn.textContent = shortcut.name;
+                        btn.onclick = () => loadDirectory(shortcut.path);
+                        browserShortcuts.appendChild(btn);
+                    });
+                }
+
+                if (data.entries.length === 0) {
+                    browserList.innerHTML = '<div class="browser-entry">No entries found</div>';
+                    return;
+                }
+
+                browserList.innerHTML = '';
+                data.entries.forEach(entry => {
+                    const div = document.createElement('div');
+                    div.className = 'browser-entry';
+                    
+                    if (entry.isDirectory) {
+                        div.innerHTML = `📁 <span>${entry.name}</span>`;
+                        div.onclick = () => loadDirectory(entry.path);
+                    } else {
+                        div.innerHTML = `📄 <span>${entry.name}</span>`;
+                        // In ignore mode, clicking a file selects it
+                        div.onclick = () => {
+                            if (browserMode === 'ignore') {
+                                selectIgnorePath(entry.path, true);
+                            }
+                        };
+                    }
+                    
+                    browserList.appendChild(div);
+                });
+            } catch (err) {
+                browserPath.textContent = `Error: ${err.message}`;
+                browserList.innerHTML = '<div class="browser-entry">Unable to list directory</div>';
+            }
+        }
+
+        function navigateUp() {
+            if (!currentBrowserPath || currentBrowserPath === '/' ) {
+                loadDirectory('/');
+                return;
+            }
+            const trimmed = currentBrowserPath.replace(/\/+$/, '');
+            const parts = trimmed.split('/');
+            if (parts.length > 1) {
+                parts.pop();
+                const newPath = parts.join('/') || '/';
+                loadDirectory(newPath);
+            } else {
+                loadDirectory('/');
+            }
+        }
+
+        function selectCurrentDirectory() {
+            if (browserMode === 'ignore') {
+                selectIgnorePath(currentBrowserPath, false);
+            } else {
+                document.getElementById('directory').value = currentBrowserPath;
+                closeBrowser();
+            }
+        }
+
+        function selectIgnorePath(pathToAdd, isFile) {
+            const rootDir = document.getElementById('directory').value.trim();
+            if (!rootDir) {
+                alert('Please select a Directory Path first, so we can calculate relative ignore patterns.');
+                return;
+            }
+
+            // Calculate relative path
+            // Simple string replacement for now since we don't have path.relative in browser
+            // Assuming pathToAdd starts with rootDir
+            let relative = pathToAdd;
+            
+            // Normalize slashes
+            const normRoot = rootDir.replace(/\\/g, '/').replace(/\/+$/, '');
+            const normPath = pathToAdd.replace(/\\/g, '/');
+
+            if (normPath.startsWith(normRoot)) {
+                relative = normPath.substring(normRoot.length);
+                if (relative.startsWith('/')) relative = relative.substring(1);
+            } else {
+                // If it's outside, we can't easily ignore it relative to root
+                alert('The selected path must be inside the Directory Path to be ignored.');
+                return;
+            }
+
+            if (isFile) {
+                // Just the file name
+            } else {
+                // Directory - assume user wants to ignore contents
+                relative = relative + '/**';
+            }
+
+            const ignoreInput = document.getElementById('ignore');
+            const currentVal = ignoreInput.value.trim();
+            if (currentVal) {
+                ignoreInput.value = currentVal + ', ' + relative;
+            } else {
+                ignoreInput.value = relative;
+            }
+            
+            closeBrowser();
+        }
+
+        function downloadReport() {
+            if (!lastScanData) return;
+            const json = JSON.stringify(lastScanData, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'codegraph-risk.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
+

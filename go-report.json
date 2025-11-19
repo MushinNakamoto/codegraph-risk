@@ -1,0 +1,21 @@
+{
+  "riskScore": 88,
+  "riskLevel": "high",
+  "signals": {
+    "godFiles": 0,
+    "cycles": 1,
+    "highFanIn": 0,
+    "highFanOut": 0,
+    "largeFnIO": 0,
+    "dupAuth": 0
+  },
+  "hotspots": [
+    {
+      "type": "CYCLIC_DEP",
+      "path": "/home/emanu/serenityproject/codegraph-clean/fixtures/go-basic/pkg_b/b.go -> /home/emanu/serenityproject/codegraph-clean/fixtures/go-basic/pkg_a/a.go",
+      "evidence": "Cyclic dependency detected among 2 files.",
+      "score": 80
+    }
+  ],
+  "timestamp": "2025-11-19T20:48:46.866Z"
+}

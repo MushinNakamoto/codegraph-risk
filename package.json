@@ -1,0 +1,29 @@
+{
+  "name": "codegraph",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "pnpm -r build",
+    "build:action": "pnpm --filter @codegraph/action build && mkdir -p dist && cp packages/action/dist/index.js dist/index.js",
+    "test": "jest",
+    "test:plan": "jest --testPathPattern=validator.test",
+    "ui": "pnpm --filter @codegraph/web-ui start",
+    "ui:dev": "pnpm --filter @codegraph/web-ui dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "packageManager": "pnpm@10.20.0",
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.10.0",
+    "@typescript-eslint/eslint-plugin": "^8.46.3",
+    "@typescript-eslint/parser": "^8.46.3",
+    "eslint": "^9.39.1",
+    "jest": "^30.2.0",
+    "prettier": "^3.6.2",
+    "ts-jest": "^29.4.5",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "directory": "/home/emanu/serenityproject/codegraph-clean",
+  "timestamp": "2025-11-19T08:14:52.965Z",
+  "riskResult": {
+    "riskScore": 99,
+    "riskLevel": "high",
+    "signals": {
+      "godFiles": 1,
+      "cycles": 1,
+      "highFanIn": 0,
+      "highFanOut": 0,
+      "largeFnIO": 0,
+      "dupAuth": 0
+    },
+    "hotspots": [
+      {
+        "type": "GOD_FILE",
+        "path": "/home/emanu/serenityproject/codegraph-clean/fixtures/py-fastapi-mid/main.py",
+        "evidence": "File is a \"God File\" with 1407 lines of code in functions (threshold: 1000) and 0 exports (threshold: 30).",
+        "score": 85
+      },
+      {
+        "type": "CYCLIC_DEP",
+        "path": "/home/emanu/serenityproject/codegraph-clean/fixtures/ts-express-mid/services.ts -> /home/emanu/serenityproject/codegraph-clean/fixtures/ts-express-mid/controllers.ts",
+        "evidence": "Cyclic dependency detected among 2 files.",
+        "score": 80
+      }
+    ],
+    "timestamp": "2025-11-19T08:14:53.813Z"
+  },
+  "stats": {
+    "filesScanned": 36,
+    "filesFound": 36,
+    "hotspotsFound": 2
+  }
+}

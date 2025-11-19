@@ -1,0 +1,26 @@
+name: 'CodeGraph Risk Scanner'
+description: 'Scan your codebase for structural risks and architectural debt'
+inputs:
+  directory:
+    description: 'Directory to scan'
+    required: false
+    default: '.'
+  max-risk:
+    description: 'Fail if risk score exceeds this value'
+    required: false
+    default: '100'
+  out:
+    description: 'Output file path'
+    required: false
+    default: 'codegraph-risk.json'
+outputs:
+  risk-score:
+    description: 'The calculated risk score (0-100)'
+  risk-level:
+    description: 'The risk level (low, medium, high)'
+  report-path:
+    description: 'Path to the generated JSON report'
+runs:
+  using: 'node20'
+  main: 'dist/index.js'
+

@@ -1,0 +1,40 @@
+# Node modules
+node_modules/
+.pnpm/
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Build artifacts
+dist/
+lib/
+build/
+out/
+
+# Editor directories
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Testing
+coverage/
+
+# System
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# TypeScript
+*.tsbuildinfo
+
+# Package artifacts
+*.tgz
+
