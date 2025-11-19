@@ -4,10 +4,10 @@ Two commands. Zero cloud. One job: stop AI architectural debt.
 
 ```bash
 # Open the web UI – explore any folder in your machine
-npx @codegraph/risk@latest look
+npx @cgraph/risk@latest look
 
 # CI mode – fail the PR if risk ≥ 70
-npx @codegraph/risk@latest gate --max-risk 70
+npx @cgraph/risk@latest gate --max-risk 70
 ```
 
 - **< 1 second scans**
@@ -26,7 +26,7 @@ npx @codegraph/risk@latest gate --max-risk 70
 ## Try the UI right now
 
 ```bash
-npx @codegraph/risk@latest look
+npx @cgraph/risk@latest look
 ```
 → opens localhost, pick a folder, see color-coded hotspots + export JSON.
 
@@ -34,13 +34,13 @@ npx @codegraph/risk@latest look
 
 ```yaml
 - name: CodeGraph Risk Gate
-  run: npx @codegraph/risk@latest gate --max-risk 70
+  run: npx @cgraph/risk@latest gate --max-risk 70
 ```
 
 ## Install globally (optional)
 
 ```bash
-npm i -g @codegraph/risk
+npm i -g @cgraph/risk
 
 # then just: codegraph look   or   codegraph gate --max-risk 70
 ```
